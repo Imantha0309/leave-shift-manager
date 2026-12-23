@@ -117,7 +117,7 @@ export async function render(view) {
   async function act(id, action) {
     try {
       await api.post('/api/shifts/swaps/' + id + '/' + action);
-      toast('Swap ' + action + 'ed.', 'success');
+      toast('Swap ' + { accept: 'accepted', decline: 'declined', cancel: 'cancelled' }[action] + '.', 'success');
       await load();
     } catch (error) {
       toast(error.message, 'error');
