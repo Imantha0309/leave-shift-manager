@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import com.example.leaveflow.common.NotFoundException;
 import com.example.leaveflow.leave.dto.BalanceResponse;
 import com.example.leaveflow.leave.dto.CreateLeaveRequest;
 import com.example.leaveflow.leave.dto.LeaveResponse;
+import com.example.leaveflow.notification.MailEvent;
 import com.example.leaveflow.user.Role;
 import com.example.leaveflow.user.User;
 import com.example.leaveflow.user.UserRepository;
@@ -29,11 +31,14 @@ public class LeaveService {
     private final LeaveRequestRepository requests;
     private final HolidayRepository holidays;
     private final UserRepository users;
+    private final ApplicationEventPublisher events;
 
-    public LeaveService(LeaveRequestRepository requests, HolidayRepository holidays, UserRepository users) {
+    public LeaveService(LeaveRequestRepository requests, HolidayRepository holidays, UserRepository users,
+                        ApplicationEventPublisher events) {
         this.requests = requests;
         this.holidays = holidays;
         this.users = users;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -64,7 +69,16 @@ public class LeaveService {
             throw new BusinessRuleException("Not enough " + request.type() + " leave left");
         }
         LeaveRequest entity = new LeaveRequest(user, request.type(), start, end, days);
-        return LeaveResponse.from(requests.save(entity));
+        LeaveResponse response = LeaveResponse.from(requests.save(entity));
+        User manager = user.getManager();
+        if (manager != null) {
+            events.publishEvent(new MailEvent(
+                    manager.getEmail(),
+                    "Leave request from " + user.getName(),
+                    user.getName() + " requested " + days + " day(s) of " + request.type()
+                            + " leave from " + start + " to " + end + "."));
+        }
+        return response;
     }
 
     @Transactional
@@ -139,6 +153,13 @@ public class LeaveService {
             }
         }
         request.decide(decision, decider, comment, Instant.now());
+        String verdict = decision == LeaveStatus.APPROVED ? "approved" : "rejected";
+        events.publishEvent(new MailEvent(
+                request.getUser().getEmail(),
+                "Leave request " + verdict,
+                "Your " + request.getType() + " leave from " + request.getStartDate() + " to "
+                        + request.getEndDate() + " was " + verdict + "."
+                        + (comment == null ? "" : " Comment: " + comment)));
         return LeaveResponse.from(request);
     }
 

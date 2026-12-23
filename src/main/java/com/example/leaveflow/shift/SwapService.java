@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,7 @@ import com.example.leaveflow.auth.UserPrincipal;
 import com.example.leaveflow.common.BusinessRuleException;
 import com.example.leaveflow.common.NotFoundException;
 import com.example.leaveflow.leave.LeaveRequestRepository;
+import com.example.leaveflow.notification.MailEvent;
 import com.example.leaveflow.shift.dto.CreateSwapRequest;
 import com.example.leaveflow.shift.dto.SwapResponse;
 import com.example.leaveflow.user.Role;
@@ -27,13 +29,16 @@ public class SwapService {
     private final ShiftRepository shifts;
     private final LeaveRequestRepository leaveRequests;
     private final UserRepository users;
+    private final ApplicationEventPublisher events;
 
     public SwapService(ShiftSwapRepository swaps, ShiftRepository shifts,
-                       LeaveRequestRepository leaveRequests, UserRepository users) {
+                       LeaveRequestRepository leaveRequests, UserRepository users,
+                       ApplicationEventPublisher events) {
         this.swaps = swaps;
         this.shifts = shifts;
         this.leaveRequests = leaveRequests;
         this.users = users;
+        this.events = events;
     }
 
     @Transactional
@@ -53,7 +58,13 @@ public class SwapService {
             throw new BusinessRuleException("A shift can be in only one open swap");
         }
         validate(requester, colleague, requesterShift, colleagueShift);
-        return SwapResponse.from(swaps.save(new ShiftSwap(requester, colleague, requesterShift, colleagueShift)));
+        ShiftSwap swap = swaps.save(new ShiftSwap(requester, colleague, requesterShift, colleagueShift));
+        events.publishEvent(new MailEvent(
+                colleague.getEmail(),
+                "Shift swap proposed",
+                requester.getName() + " offers their shift on " + requesterShift.getDate()
+                        + " for your shift on " + colleagueShift.getDate() + "."));
+        return SwapResponse.from(swap);
     }
 
     @Transactional
@@ -66,6 +77,14 @@ public class SwapService {
             throw new BusinessRuleException("This swap is not waiting for the colleague");
         }
         swap.toPending();
+        User manager = swap.getRequester().getManager();
+        if (manager != null) {
+            events.publishEvent(new MailEvent(
+                    manager.getEmail(),
+                    "Shift swap waiting for approval",
+                    swap.getRequester().getName() + " and " + swap.getColleague().getName()
+                            + " agreed on a shift swap. Please approve or reject it."));
+        }
         return SwapResponse.from(swap);
     }
 
@@ -134,6 +153,12 @@ public class SwapService {
             swap.getColleagueShift().setOwner(swap.getRequester());
         }
         swap.decide(decision, actor, comment, Instant.now());
+        String verdict = decision == SwapStatus.APPROVED ? "approved" : "rejected";
+        String body = "The shift swap between " + swap.getRequester().getName() + " and "
+                + swap.getColleague().getName() + " was " + verdict + "."
+                + (comment == null ? "" : " Comment: " + comment);
+        events.publishEvent(new MailEvent(swap.getRequester().getEmail(), "Shift swap " + verdict, body));
+        events.publishEvent(new MailEvent(swap.getColleague().getEmail(), "Shift swap " + verdict, body));
         return SwapResponse.from(swap);
     }
 
