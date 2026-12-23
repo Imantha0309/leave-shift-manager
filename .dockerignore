@@ -1,0 +1,9 @@
+.git
+.github
+target
+data
+*.md
+!README.md
+.env
+.idea
+.vscode
