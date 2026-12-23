@@ -43,4 +43,13 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
                 @Param("from") LocalDate from,
                 @Param("to") LocalDate to,
                 @Param("excludedId") Long excludedId);
+
+    @Query("""
+            select count(l) > 0 from LeaveRequest l
+            where l.user.id = :userId
+              and l.status = com.example.leaveflow.leave.LeaveStatus.APPROVED
+              and l.startDate <= :date
+              and l.endDate >= :date
+            """)
+    boolean existsApprovedLeaveOn(@Param("userId") Long userId, @Param("date") LocalDate date);
 }
