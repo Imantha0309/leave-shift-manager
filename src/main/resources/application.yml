@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: leave-shift-manager
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/leaveflow;AUTO_SERVER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL:false}
+  h2:
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:true}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  hr:
+    email: ${APP_HR_EMAIL:}
+    password: ${APP_HR_PASSWORD:}
