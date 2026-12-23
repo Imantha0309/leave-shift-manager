@@ -103,6 +103,14 @@ class AuthTests {
         assertThat(response.statusCode()).isEqualTo(400);
     }
 
+    @Test
+    void unknownPathReturns404() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/no-such-page")).GET().build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(404);
+    }
+
     private String login(String email) throws Exception {
         HttpResponse<String> response = post("/api/auth/login",
                 "{\"email\":\"" + email + "\",\"password\":\"secret123\"}", null);
