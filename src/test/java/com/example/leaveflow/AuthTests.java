@@ -88,6 +88,21 @@ class AuthTests {
         assertThat(response.statusCode()).isEqualTo(403);
     }
 
+    @Test
+    void malformedJsonIsRejected() throws Exception {
+        HttpResponse<String> response = post("/api/auth/login", "{\"email\": \"broken", null);
+
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    void invalidEmailIsRejected() throws Exception {
+        HttpResponse<String> response = post("/api/auth/login",
+                "{\"email\":\"not-an-email\",\"password\":\"secret123\"}", null);
+
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
     private String login(String email) throws Exception {
         HttpResponse<String> response = post("/api/auth/login",
                 "{\"email\":\"" + email + "\",\"password\":\"secret123\"}", null);
