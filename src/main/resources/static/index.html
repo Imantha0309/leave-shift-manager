@@ -4,161 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leave &amp; Shifts</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <header id="topbar" hidden>
-    <span class="brand">Leave &amp; Shifts</span>
-    <nav id="nav">
-      <button data-screen="leave">Leave</button>
-      <button data-screen="shifts">Shifts</button>
-      <button data-screen="approvals" data-roles="MANAGER HR">Approvals</button>
-      <button data-screen="holidays" data-roles="HR">Holidays</button>
-      <button data-screen="people" data-roles="HR">People</button>
-    </nav>
-    <span class="who"><span id="whoami"></span><button id="logout">Log out</button></span>
-  </header>
+  <div class="app" id="app" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-mark">LS</span>
+        <span>Leave &amp; Shifts</span>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-user">
+        <span class="avatar" id="avatar"></span>
+        <span class="user-meta">
+          <span class="name" id="user-name"></span>
+          <span class="role" id="user-role"></span>
+        </span>
+        <button class="icon-button" id="logout" type="button" title="Log out" aria-label="Log out"></button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-button only-mobile" id="menu-toggle" type="button" aria-label="Menu"></button>
+        <h1 id="page-title"></h1>
+        <div class="topbar-actions">
+          <button class="icon-button" id="bell" type="button" aria-label="Pending approvals" title="Pending approvals" hidden></button>
+          <span class="bell-count" id="bell-count" hidden></span>
+        </div>
+      </header>
+      <main class="view" id="view"></main>
+    </div>
+  </div>
 
-  <main>
-    <section id="login-screen" class="panel narrow">
-      <h1>Sign in</h1>
-      <form id="login-form">
-        <label>Email <input type="email" id="login-email" autocomplete="username" required></label>
-        <label>Password <input type="password" id="login-password" autocomplete="current-password" required></label>
-        <button type="submit" class="primary">Sign in</button>
-        <p class="error" id="login-error"></p>
-      </form>
-    </section>
+  <div id="login-root"></div>
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
 
-    <section id="leave-screen" class="screen" hidden>
-      <h1>Leave</h1>
-      <div class="panel">
-        <h2>Balances</h2>
-        <table id="balance-table">
-          <thead><tr><th>Type</th><th>Allowance</th><th>Approved</th><th>Pending</th><th>Available</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="panel">
-        <h2>Request leave</h2>
-        <form id="leave-form" class="row-form">
-          <label>Type
-            <select id="leave-type">
-              <option value="ANNUAL">Annual</option>
-              <option value="SICK">Sick</option>
-              <option value="UNPAID">Unpaid</option>
-            </select>
-          </label>
-          <label>Start <input type="date" id="leave-start" required></label>
-          <label>End <input type="date" id="leave-end" required></label>
-          <span class="working-days" id="working-days"></span>
-          <button type="submit" class="primary">Request leave</button>
-        </form>
-        <p class="error" id="leave-error"></p>
-      </div>
-      <div class="panel">
-        <h2>My requests</h2>
-        <table id="my-leave-table">
-          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Comment</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="shifts-screen" class="screen" hidden>
-      <h1>Shifts</h1>
-      <div class="panel">
-        <h2>My shifts</h2>
-        <table id="my-shifts-table">
-          <thead><tr><th>Date</th><th>Start</th><th>End</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="panel">
-        <h2>Swap shifts</h2>
-        <form id="swap-form" class="row-form">
-          <label>My shift <select id="swap-mine"></select></label>
-          <label>Colleague's shift <select id="swap-theirs"></select></label>
-          <button type="submit" class="primary">Propose swap</button>
-        </form>
-        <p class="error" id="swap-error"></p>
-      </div>
-      <div class="panel">
-        <h2>My swaps</h2>
-        <table id="my-swaps-table">
-          <thead><tr><th>Offered</th><th>Wanted</th><th>Status</th><th>Comment</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="approvals-screen" class="screen" hidden>
-      <h1>Approvals</h1>
-      <div class="panel">
-        <h2>Leave requests</h2>
-        <table id="approval-leave-table">
-          <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="panel">
-        <h2>Shift swaps</h2>
-        <table id="approval-swap-table">
-          <thead><tr><th>Requester</th><th>Colleague</th><th>Offered</th><th>Wanted</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="error" id="approvals-error"></p>
-    </section>
-
-    <section id="holidays-screen" class="screen" hidden>
-      <h1>Holidays</h1>
-      <div class="panel">
-        <form id="holiday-form" class="row-form">
-          <label>Date <input type="date" id="holiday-date" required></label>
-          <label>Name <input type="text" id="holiday-name" required></label>
-          <button type="submit" class="primary">Add holiday</button>
-        </form>
-        <p class="error" id="holiday-error"></p>
-      </div>
-      <div class="panel">
-        <table id="holiday-table">
-          <thead><tr><th>Date</th><th>Name</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="people-screen" class="screen" hidden>
-      <h1>People</h1>
-      <div class="panel">
-        <form id="people-form" class="row-form">
-          <label>Name <input id="person-name" required></label>
-          <label>Email <input type="email" id="person-email" required></label>
-          <label>Password <input type="password" id="person-password" minlength="8" required></label>
-          <label>Role
-            <select id="person-role">
-              <option>EMPLOYEE</option>
-              <option>MANAGER</option>
-              <option>HR</option>
-            </select>
-          </label>
-          <label>Manager <select id="person-manager"></select></label>
-          <label>Annual <input type="number" id="person-annual" value="20" min="0"></label>
-          <label>Sick <input type="number" id="person-sick" value="10" min="0"></label>
-          <button type="submit" class="primary">Add person</button>
-        </form>
-        <p class="error" id="people-error"></p>
-      </div>
-      <div class="panel">
-        <table id="people-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Manager</th><th>Annual</th><th>Sick</th><th>Active</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
