@@ -1,28 +1,19 @@
-databases:
-  - name: leaveflow-db
-    databaseName: leaveflow
-    user: leaveflow
-    plan: free
-
+# Free demo deployment: one web service, no database add-on.
+# Uses the demo profile (sample users and shifts) and an in-memory H2 database,
+# so data resets whenever the service restarts. Use render.yaml on main for real data.
 services:
   - type: web
-    name: leave-shift-manager
+    name: leave-shift-manager-demo
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: leaveflow-db
-          property: connectionString
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+      - key: DB_URL
+        value: jdbc:h2:mem:leaveflow
       - key: JWT_SECRET
         generateValue: true
-      - key: APP_HR_EMAIL
-        sync: false
-      - key: APP_HR_PASSWORD
-        sync: false
       - key: H2_CONSOLE_ENABLED
         value: "false"
-      - key: SPRING_MAIL_HOST
-        sync: false
