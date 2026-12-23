@@ -20,6 +20,17 @@ With demo data:
 
 On Windows use `mvnw.cmd`. The UI is at http://localhost:8080. Data is kept in an H2 file database under `./data`.
 
+## Deploy on Render
+
+The repo ships a `render.yaml` blueprint and a `Dockerfile`.
+
+1. Push the repo to GitHub.
+2. In Render: New → Blueprint, connect the repository and apply.
+3. Enter `APP_HR_EMAIL` and `APP_HR_PASSWORD` when prompted (the first HR account).
+4. Deploy. Render builds the Docker image and connects the PostgreSQL database automatically.
+
+Notes: the free web service sleeps when idle and the free PostgreSQL instance expires after 30 days. Render generates `JWT_SECRET`. Set `SPRING_MAIL_HOST` if you want real emails. `README` local runs are unaffected.
+
 ## Demo logins
 
 Start with the `demo` profile. All demo users share the password `demo1234`.

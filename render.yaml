@@ -1,0 +1,28 @@
+databases:
+  - name: leaveflow-db
+    databaseName: leaveflow
+    user: leaveflow
+    plan: free
+
+services:
+  - type: web
+    name: leave-shift-manager
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leaveflow-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_HR_EMAIL
+        sync: false
+      - key: APP_HR_PASSWORD
+        sync: false
+      - key: H2_CONSOLE_ENABLED
+        value: "false"
+      - key: SPRING_MAIL_HOST
+        sync: false

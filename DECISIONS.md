@@ -7,3 +7,5 @@
 - Inter and the Lucide icons are vendored locally in `static/`; nothing is loaded from a CDN at runtime.
 - The frontend uses browser ES modules with no bundler or npm dependencies.
 - Reports and Settings only show data the existing API exposes. No new endpoints were added for them.
+- Render deployment uses a Docker web service, because Render has no native Java runtime, with a managed PostgreSQL database.
+- `DATABASE_URL` (postgres://user:pass@host:port/db) from the host is converted to Spring datasource settings unless `DB_URL` is set.
