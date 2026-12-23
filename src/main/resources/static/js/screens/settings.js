@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { h, detailList, roleBadge, toast } from '../ui.js';
+import { h, detailList, roleBadge } from '../ui.js';
 
 export async function render(view) {
   const me = await api.get('/api/me');

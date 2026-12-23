@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { h, field, toast, openModal, statusBadge, skeletonRows, renderRows, leaveTimeline, swapTimeline, detailList } from '../ui.js';
+import { h, field, toast, openModal, statusBadge, renderRows, leaveTimeline, swapTimeline, detailList } from '../ui.js';
 
 export async function render(view) {
   const state = { tab: 'leave', leave: [], swaps: [] };
