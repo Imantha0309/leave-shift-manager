@@ -7,7 +7,9 @@ import com.example.leaveflow.shift.SwapStatus;
 
 public record SwapResponse(
         Long id,
+        Long requesterId,
         String requesterName,
+        Long colleagueId,
         String colleagueName,
         ShiftResponse requesterShift,
         ShiftResponse colleagueShift,
@@ -19,7 +21,9 @@ public record SwapResponse(
     public static SwapResponse from(ShiftSwap swap) {
         return new SwapResponse(
                 swap.getId(),
+                swap.getRequester().getId(),
                 swap.getRequester().getName(),
+                swap.getColleague().getId(),
                 swap.getColleague().getName(),
                 ShiftResponse.from(swap.getRequesterShift()),
                 ShiftResponse.from(swap.getColleagueShift()),
